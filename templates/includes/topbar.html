@@ -1,0 +1,33 @@
+<header class="topbar">
+    {% if user.is_authenticated %}
+    <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false">{% include 'includes/icon.html' with name='menu' %}</button>
+    <div class="welcome">
+        <h1>Welcome Back <span aria-hidden="true">&#128075;</span></h1>
+        <p>{{ user.get_full_name|default:user.username }}</p>
+    </div>
+
+    {% if user_role == 'admin' %}
+    <form class="top-search" action="{% url 'student_search' %}" method="get" role="search">
+        {% include 'includes/icon.html' with name='search' %}
+        <input type="search" name="q" placeholder="Search students..." aria-label="Search students" autocomplete="off">
+    </form>
+    {% else %}
+    <span class="top-spacer"></span>
+    {% endif %}
+
+    <div class="user-chip">
+        <span class="avatar" aria-hidden="true">{{ user.get_full_name|default:user.username|slice:":1"|upper }}</span>
+        <span class="user-meta">
+            <strong>{{ user.get_full_name|default:user.username }}</strong>
+            <small>{{ user_role|default:"user"|title }}</small>
+        </span>
+    </div>
+    {% else %}
+    <a class="brand brand-top" href="{% url 'home' %}">
+        <span class="brand-mark">{% include 'includes/icon.html' with name='students' %}</span>
+        <span>Student Performance</span>
+    </a>
+    <span class="top-spacer"></span>
+    <a href="{% url 'login' %}" class="btn btn-primary btn-sm">Sign in</a>
+    {% endif %}
+</header>

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Attendance - {{ subject.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="crumbs"><a href="{% url 'teacher_dashboard' %}">My subjects</a> / <a href="{% url 'teacher_subject' subject.pk %}">{{ subject.code }}</a> / Attendance</p>
+        <h1>Take attendance</h1>
+        <p class="muted">{{ subject.code }} - {{ subject.name }}. Saving a date again updates it.</p>
+    </div>
+</div>
+
+<form method="post" class="card" novalidate data-loading-form data-attendance-form>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="form-errors">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+
+    <div class="form-row">
+        <div class="form-field{% if form.date.errors %} has-error{% endif %}">
+            <label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+            {{ form.date }}
+            <small class="help">Changing the date loads that day's saved attendance.</small>
+            {% for error in form.date.errors %}<small class="error">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="form-field">
+            <label>Quick actions</label>
+            <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" data-mark-all="P">All present</button>
+                <button type="button" class="btn btn-outline btn-sm" data-mark-all="A">All absent</button>
+            </div>
+        </div>
+    </div>
+
+    <p class="tally" data-tally>
+        <span class="badge badge-good">Present <b data-count="P">0</b></span>
+        <span class="badge badge-warn">Late <b data-count="L">0</b></span>
+        <span class="badge badge-bad">Absent <b data-count="A">0</b></span>
+    </p>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Roll no</th><th>Student</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for enr, field in form.rows %}
+                <tr class="{% if field.errors %}row-error{% endif %}">
+                    <td>{{ enr.student.roll_no }}</td>
+                    <td>{{ enr.student.student_name }}</td>
+                    <td>
+                        <div class="segmented">
+                            {% for radio in field %}
+                            <label class="seg seg-{{ radio.data.value|lower }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+                            {% endfor %}
+                        </div>
+                        {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="empty-row">No students are enrolled in this subject.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save attendance</button>
+        <a class="btn btn-ghost" href="{% url 'teacher_subject' subject.pk %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

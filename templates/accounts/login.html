@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+    <div class="card auth-card">
+        <h1>Sign in</h1>
+        <p class="muted">Use the username and password given to you. You will be taken to the dashboard for your role.</p>
+
+        <form method="post" novalidate data-loading-form>
+            {% csrf_token %}
+            {% include 'includes/form_fields.html' %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+        </form>
+
+        <details class="demo-box">
+            <summary>Sample logins (fictional data)</summary>
+            <ul>
+                <li>Teacher: <code>ananya.rao</code></li>
+                <li>Student: <code>cse2024001</code></li>
+                <li>Password for both: <code>Test@1234</code></li>
+                <li>Admin: the superuser created with <code>createsuperuser</code></li>
+            </ul>
+        </details>
+    </div>
+</section>
+{% endblock %}

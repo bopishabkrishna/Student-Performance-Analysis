@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="card empty">
+    <h1>Page not found</h1>
+    <p class="muted">That page does not exist, or it is not one of your subjects.</p>
+    <a class="btn btn-primary" href="{% url 'home' %}">Go to the home page</a>
+</div>
+{% endblock %}

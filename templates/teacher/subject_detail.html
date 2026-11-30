@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}{{ subject.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="crumbs"><a href="{% url 'teacher_dashboard' %}">My subjects</a> / {{ subject.code }}</p>
+        <h1>{{ subject.name }}</h1>
+        <p class="muted">{{ subject.department.name }} &middot; Semester {{ subject.semester }} &middot; {{ subject.credits }} credits</p>
+    </div>
+    <div class="btn-row">
+        <a class="btn btn-primary" href="{% url 'teacher_marks' subject.pk %}">Enter marks</a>
+        <a class="btn btn-outline" href="{% url 'teacher_attendance' subject.pk %}">Take attendance</a>
+    </div>
+</div>
+
+<section class="grid grid-3">
+    {% include 'includes/stat_card.html' with label='Students' value=rows|length tone='blue' icon='students' %}
+    {% include 'includes/stat_card.html' with label='Average marks' value=totals.avg_pct|default:'-' tone='amber' icon='chart' %}
+    {% include 'includes/stat_card.html' with label='Attendance' value=totals.att_pct|default:'-' tone='purple' icon='attendance' hint='Present + late' %}
+</section>
+
+<section class="card mt">
+    <div class="card-head">
+        <h2>Students, marks and attendance</h2>
+        <input type="search" class="filter-input" data-filter-table="#subject-table" placeholder="Search students..." aria-label="Search students">
+    </div>
+    <div class="table-wrap">
+        <table class="table sortable" id="subject-table">
+            <thead>
+                <tr>
+                    <th>Roll no</th><th>Student</th>
+                    {% for exam in exams %}<th class="num">{{ exam }}</th>{% endfor %}
+                    <th class="num">Total %</th><th>Grade</th><th>Result</th><th class="num">Attendance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <td>{{ r.student.roll_no }}</td>
+                    <td>{{ r.student.student_name }}</td>
+                    {% for key, mark in r.marks.items %}
+                    <td class="num">{% if mark %}{{ mark.marks_obtained|floatformat:"-2" }}<small class="muted">/{{ mark.max_marks|floatformat:"-2" }}</small>{% else %}<span class="muted">-</span>{% endif %}</td>
+                    {% endfor %}
+                    <td class="num" data-sort-value="{{ r.pct|default:0 }}">{% if r.pct is not None %}{{ r.pct }}%{% else %}-{% endif %}</td>
+                    <td><span class="badge grade-{{ r.grade|cut:'+'|lower }}">{{ r.grade }}</span></td>
+                    <td><span class="badge result-{{ r.result|slugify }}">{{ r.result }}</span></td>
+                    <td class="num" data-sort-value="{{ r.att_pct|default:0 }}">{% if r.att_pct is not None %}<span class="badge {% if r.att_low %}badge-bad{% else %}badge-good{% endif %}">{{ r.att_pct }}%</span>{% else %}-{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="empty-row">No students are enrolled in this subject.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

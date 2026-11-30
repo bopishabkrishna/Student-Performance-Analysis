@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Enter marks - {{ subject.code }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="crumbs"><a href="{% url 'teacher_dashboard' %}">My subjects</a> / <a href="{% url 'teacher_subject' subject.pk %}">{{ subject.code }}</a> / Marks</p>
+        <h1>Enter marks</h1>
+        <p class="muted">{{ subject.code }} - {{ subject.name }}. Leave a box empty to skip that student. Saving again updates existing marks.</p>
+    </div>
+</div>
+
+<form method="post" class="card" novalidate data-loading-form data-marks-form>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="form-errors">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+
+    <div class="form-row">
+        <div class="form-field{% if form.exam_type.errors %} has-error{% endif %}">
+            <label for="{{ form.exam_type.id_for_label }}">{{ form.exam_type.label }}</label>
+            <select name="exam_type" id="{{ form.exam_type.id_for_label }}" data-reload-param="exam">
+                {% for value, label in form.fields.exam_type.choices %}
+                <option value="{{ value }}" {% if value == exam %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <small class="help">Changing the exam loads its saved marks.</small>
+            {% for error in form.exam_type.errors %}<small class="error">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="form-field{% if form.max_marks.errors %} has-error{% endif %}">
+            <label for="{{ form.max_marks.id_for_label }}">{{ form.max_marks.label }}</label>
+            {{ form.max_marks }}
+            {% for error in form.max_marks.errors %}<small class="error">{{ error }}</small>{% endfor %}
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>Roll no</th><th>Student</th><th class="num">Marks</th></tr></thead>
+            <tbody>
+                {% for enr, field in form.rows %}
+                <tr class="{% if field.errors %}row-error{% endif %}">
+                    <td>{{ enr.student.roll_no }}</td>
+                    <td>{{ enr.student.student_name }}</td>
+                    <td class="num">
+                        {{ field }}
+                        {% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="empty-row">No students are enrolled in this subject.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save marks</button>
+        <a class="btn btn-ghost" href="{% url 'teacher_subject' subject.pk %}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

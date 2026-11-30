@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="crumbs"><a href="{% url 'admin_dashboard' %}">Overview</a> / <a href="{{ list_url }}">Back to list</a></p>
+        <h1>{{ title }}</h1>
+        <p class="muted">Fields marked <span class="req">*</span> are required.</p>
+    </div>
+</div>
+
+<form method="post" class="card form-card" novalidate data-loading-form data-validate>
+    {% csrf_token %}
+    {% include 'includes/form_fields.html' %}
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        <a class="btn btn-ghost" href="{{ cancel_url }}">Cancel</a>
+    </div>
+</form>
+{% endblock %}

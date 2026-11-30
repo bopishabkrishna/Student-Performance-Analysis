@@ -1,0 +1,23 @@
+# Virtual environments
+en2/
+env_student/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Django files
+*.log
+staticfiles/
+
+# Environment variables
+.env
+.env.*
+
+# VS Code
+.vscode/
+
+# Database
+# db.sqlite3

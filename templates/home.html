@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero">
+    <h1>Student Performance Analysis</h1>
+    <p>Track marks, attendance and results for every department, teacher and student in one place.</p>
+    <div class="hero-actions">
+        <a class="btn btn-primary" href="{% url 'login' %}">Sign in to your dashboard</a>
+    </div>
+</section>
+
+<section class="grid grid-3">
+    <article class="card">
+        <h2>Admins</h2>
+        <p class="muted">See the whole college at a glance and manage departments, teachers, students, subjects and enrollments.</p>
+    </article>
+    <article class="card">
+        <h2>Teachers</h2>
+        <p class="muted">Open your assigned subjects, see your students, and record marks and daily attendance.</p>
+    </article>
+    <article class="card">
+        <h2>Students</h2>
+        <p class="muted">View your profile, enrolled subjects, marks, grades and attendance percentage.</p>
+    </article>
+</section>
+
+<section class="grid grid-3 mt">
+    {% include 'includes/stat_card.html' with label='Students' value=counts.students tone='blue' icon='students' %}
+    {% include 'includes/stat_card.html' with label='Teachers' value=counts.teachers tone='teal' icon='teachers' %}
+    {% include 'includes/stat_card.html' with label='Subjects' value=counts.subjects tone='amber' icon='subjects' %}
+</section>
+{% endblock %}

@@ -1,0 +1,9 @@
+{# usage: {% include 'includes/stat_card.html' with label='Students' value=12 hint='...' tone='blue' icon='students' %} #}
+<div class="stat-card tone-{{ tone|default:'blue' }}">
+    <span class="stat-icon">{% include 'includes/icon.html' with name=icon|default:'chart' %}</span>
+    <div class="stat-body">
+        <span class="stat-label">{{ label }}</span>
+        <span class="stat-value">{{ value }}</span>
+        {% if hint %}<span class="stat-hint">{{ hint }}</span>{% endif %}
+    </div>
+</div>

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Student Search{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="crumbs"><a href="{% url 'admin_dashboard' %}">Overview</a> / Search</p>
+        <h1>Student search</h1>
+        <p class="muted">Type a name or roll number. Results update as you type, without reloading the page.</p>
+    </div>
+</div>
+
+<section class="card" id="student-search" data-url="{{ api_url }}">
+    <form class="toolbar" role="search" onsubmit="return false">
+        <input type="search" id="student-search-input" placeholder="Search by name or roll number..."
+               aria-label="Search students" autocomplete="off" autofocus>
+    </form>
+
+    <p class="muted search-status" id="student-search-status" role="status" aria-live="polite">
+        Start typing to search up to {{ limit }} students at a time.
+    </p>
+
+    <div class="table-wrap" id="student-search-results" hidden>
+        <table class="table">
+            <thead>
+                <tr><th>Roll no</th><th>Name</th><th>Department</th><th>Sem</th><th>Status</th>
+                    <th>Avg marks</th><th>Grade</th><th>Attendance</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="alert alert-error search-error" id="student-search-error" hidden>
+        <span class="search-error-text"></span>
+        <button type="button" class="btn btn-outline btn-sm" id="student-search-retry">Retry</button>
+    </div>
+</section>
+{% endblock %}

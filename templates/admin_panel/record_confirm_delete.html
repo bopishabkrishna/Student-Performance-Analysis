@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+    <div class="card auth-card delete-card">
+        <h1>{{ title }}</h1>
+        <p>Are you sure you want to delete the {{ verbose_name }} <strong>{{ object }}</strong>?</p>
+
+        {% if blocked %}
+            <div class="form-errors"><p>{{ blocked }}</p></div>
+            <div class="form-actions">
+                <a class="btn btn-primary" href="{{ cancel_url }}">Go back</a>
+            </div>
+        {% else %}
+            {% if impact %}
+            <div class="warn-box">
+                <strong>This will also:</strong>
+                <ul>{% for line in impact %}<li>{{ line }}</li>{% endfor %}</ul>
+            </div>
+            {% endif %}
+            <p class="muted">This cannot be undone.</p>
+            <form method="post" data-loading-form>
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger">Yes, delete</button>
+                    <a class="btn btn-ghost" href="{{ cancel_url }}">Cancel</a>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

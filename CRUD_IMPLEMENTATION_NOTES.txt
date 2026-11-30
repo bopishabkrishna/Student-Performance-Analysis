@@ -1,0 +1,55 @@
+STUDENT PERFORMANCE ANALYSIS - WEBSITE CRUD
+===========================================
+
+All pages below are for admin users only (superuser / staff). They use Django views,
+ModelForms and the ORM - nothing here needs Django Admin.
+
+Pages (record type in the URL: departments, teachers, students, subjects,
+enrollments, marks, attendance)
+  /panel/manage/<type>/                  list  (search, filters, sorting, pagination)
+  /panel/manage/<type>/add/              create
+  /panel/manage/<type>/<id>/             view   (departments, teachers, students, subjects)
+  /panel/manage/<type>/<id>/edit/        update
+  /panel/manage/<type>/<id>/delete/      delete (confirmation page first)
+
+What each record type supports
+  Students      create, view, update, delete. Optional login (username + password).
+  Teachers      create, view, update, delete. Always has a login account.
+  Subjects      create, view, update, delete. Teacher must belong to the same department.
+  Departments   create, view, update, delete.
+  Enrollments   create, list, update, delete (delete only if it has no marks/attendance).
+  Marks         create, list, update.
+  Attendance    create, list, update.
+
+Rules and safeguards
+  - Duplicates give a readable message (roll number, employee ID, subject code, department
+    code, username, an enrollment, an exam's marks, a day's attendance).
+  - Marks: not negative, not above the maximum. Attendance: not in the future.
+  - Semester 1-8, credits 1-6, academic year like 2026-27.
+  - New passwords go through Django's password validators.
+  - Editing an enrollment locks the student and subject; editing a mark locks the
+    enrollment and exam; editing attendance locks the enrollment (so records never move).
+  - Deleting a department that still has students, teachers or subjects is blocked.
+  - Deleting a student/subject first shows how many enrollments, marks and attendance
+    records will go with it. Deleting a student or teacher also removes their login.
+    Deleting a teacher leaves their subjects unassigned.
+  - Marks and attendance cannot be deleted from the website.
+  - Shortcuts: "Enroll in a subject" on a student page and "Enroll a student" on a subject
+    page open the enrollment form pre-filled.
+
+Code map
+  performance/crud.py         one small class per record type + the 5 views
+  performance/forms.py        ModelForms (login accounts handled in Teacher/Student forms)
+  performance/urls.py         routes
+  templates/admin_panel/      manage_list, record_form, record_detail, record_confirm_delete
+  performance/test_crud.py    24 tests for the CRUD pages (38 tests in total)
+
+Run on Windows
+  1. Open the project folder in VS Code.
+  2. .\env_student\Scripts\Activate.ps1   (or activate.bat if PowerShell blocks scripts)
+  3. python manage.py check
+     python manage.py test performance
+     python manage.py runserver
+  4. Sign in as the admin and open http://127.0.0.1:8000/panel/
+
+No database changes were needed (no new migrations).

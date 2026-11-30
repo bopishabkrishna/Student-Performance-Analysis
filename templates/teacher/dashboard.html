@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Teacher dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Hello, {{ teacher }}</h1>
+        <p class="muted">{{ teacher.department.name }} &middot; Employee ID {{ teacher.employee_id }}</p>
+    </div>
+</div>
+
+<section class="grid grid-4">
+    {% include 'includes/stat_card.html' with label='Assigned subjects' value=cards|length tone='blue' icon='subjects' %}
+    {% include 'includes/stat_card.html' with label='My students' value=n_students tone='teal' icon='students' %}
+    {% include 'includes/stat_card.html' with label='Average marks' value=totals.avg_pct|default:'-' tone='amber' icon='chart' hint='Across my subjects' %}
+    {% include 'includes/stat_card.html' with label='Attendance' value=totals.att_pct|default:'-' tone='purple' icon='attendance' hint='Present + late' %}
+</section>
+
+<section class="dash-grid wide-right">
+    <div>
+        <h2 class="section-title" style="margin-top:0">Assigned subjects</h2>
+        <div class="grid grid-2">
+            {% for c in cards %}
+            <article class="card subject-card">
+                <div class="subject-top">
+                    <span class="badge badge-role">{{ c.subject.code }}</span>
+                    <h3>{{ c.subject.name }}</h3>
+                    <p class="muted">Semester {{ c.subject.semester }} &middot; {{ c.subject.credits }} credits &middot; {{ c.n_students }} students</p>
+                </div>
+                <div class="mini-stats">
+                    <div><span>Avg marks</span><strong>{% if c.avg_pct is not None %}{{ c.avg_pct }}%{% else %}-{% endif %}</strong></div>
+                    <div><span>Attendance</span><strong>{% if c.att_pct is not None %}{{ c.att_pct }}%{% else %}-{% endif %}</strong></div>
+                </div>
+                <div class="btn-row">
+                    <a class="btn btn-primary btn-sm" href="{% url 'teacher_subject' c.subject.pk %}">View students</a>
+                    <a class="btn btn-outline btn-sm" href="{% url 'teacher_marks' c.subject.pk %}">Enter marks</a>
+                    <a class="btn btn-outline btn-sm" href="{% url 'teacher_attendance' c.subject.pk %}">Take attendance</a>
+                </div>
+            </article>
+            {% empty %}
+            <article class="card empty"><p class="muted">No subjects are assigned to you yet. Ask the admin to assign one.</p></article>
+            {% endfor %}
+        </div>
+    </div>
+
+    <aside class="grid" style="align-content:start">
+        <article class="card">
+            <h2 class="card-title">Class attendance <small>Present + late</small></h2>
+            <div class="donut donut-teal" style="--p: {{ totals.att_pct|default:0|floatformat:'1u' }}"><span>{% if totals.att_pct is not None %}{{ totals.att_pct }}%{% else %}-{% endif %}</span></div>
+            <div class="legend"><span><i class="teal"></i>Attended</span><span><i class="grey"></i>Absent</span></div>
+        </article>
+        <article class="card">
+            <h2 class="card-title">Calendar <small>Today</small></h2>
+            <div data-calendar></div>
+        </article>
+    </aside>
+</section>
+
+<section class="card mt">
+    <div class="card-head">
+        <h2>My students</h2>
+        <input type="search" class="filter-input" data-filter-table="#students-table" placeholder="Search students or subjects..." aria-label="Search students">
+    </div>
+    <div class="table-wrap">
+        <table class="table sortable" id="students-table">
+            <thead>
+                <tr><th>Roll no</th><th>Student</th><th>Subject</th><th class="num">Marks %</th><th>Grade</th><th class="num">Attendance</th></tr>
+            </thead>
+            <tbody>
+                {% for r in student_rows %}
+                <tr>
+                    <td>{{ r.student.roll_no }}</td>
+                    <td>{{ r.student.student_name }}</td>
+                    <td>{{ r.subject.code }}</td>
+                    <td class="num" data-sort-value="{{ r.pct|default:0 }}">{% if r.pct is not None %}{{ r.pct }}%{% else %}-{% endif %}</td>
+                    <td><span class="badge grade-{{ r.grade|cut:'+'|lower }}">{{ r.grade }}</span></td>
+                    <td class="num" data-sort-value="{{ r.att_pct|default:0 }}">{% if r.att_pct is not None %}<span class="badge {% if r.att_low %}badge-bad{% else %}badge-good{% endif %}">{{ r.att_pct }}%</span>{% else %}-{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="empty-row">No students enrolled in your subjects.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

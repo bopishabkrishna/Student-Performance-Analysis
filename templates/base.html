@@ -1,0 +1,31 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Dashboard{% endblock %} | Student Performance Analysis</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}{% if user.is_authenticated %} has-sidebar{% endif %}">
+    <div class="app">
+        {% if user.is_authenticated %}
+            {% include 'includes/sidebar.html' %}
+            <div class="sidebar-scrim"></div>
+        {% endif %}
+        <div class="main">
+            {% include 'includes/topbar.html' %}
+            <main class="page">
+                {% include 'includes/messages.html' %}
+                {% block content %}{% endblock %}
+            </main>
+            <footer class="footer">
+                <span>Student Performance Analysis</span>
+                <span>DBMS + Full Stack course project &middot; sample data is fictional</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

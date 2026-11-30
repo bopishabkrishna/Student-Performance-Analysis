@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Admin overview{% endblock %}
+{% block content %}
+<section class="grid grid-4">
+    {% include 'includes/stat_card.html' with label='Total students' value=counts.students tone='blue' icon='students' %}
+    {% include 'includes/stat_card.html' with label='Total teachers' value=counts.teachers tone='teal' icon='teachers' %}
+    {% include 'includes/stat_card.html' with label='Total subjects' value=counts.subjects tone='amber' icon='subjects' %}
+    {% include 'includes/stat_card.html' with label='Enrollments' value=counts.enrollments tone='purple' icon='enrollments' %}
+</section>
+
+<section class="dash-grid-3">
+    <article class="card">
+        <h2 class="card-title">Average marks <small>All subjects</small></h2>
+        <div class="donut" style="--p: {{ overall_marks|default:0|floatformat:'1u' }}"><span>{% if overall_marks is not None %}{{ overall_marks }}%{% else %}-{% endif %}</span></div>
+        <div class="legend"><span><i></i>Scored</span><span><i class="soft"></i>Remaining</span></div>
+    </article>
+
+    <article class="card">
+        <h2 class="card-title">Overall attendance <small>Present + late</small></h2>
+        <div class="donut donut-teal" style="--p: {{ overall_attendance|default:0|floatformat:'1u' }}"><span>{% if overall_attendance is not None %}{{ overall_attendance }}%{% else %}-{% endif %}</span></div>
+        <div class="legend"><span><i class="teal"></i>Attended</span><span><i class="grey"></i>Absent</span></div>
+    </article>
+
+    <article class="card">
+        <h2 class="card-title">Calendar <small>Today</small></h2>
+        <div data-calendar></div>
+    </article>
+</section>
+
+<section class="dash-grid wide-right">
+    <article class="card">
+        <h2 class="card-title">Department performance <small>Out of 100%</small></h2>
+        {% if dept_rows %}
+        <div class="chart-legend"><div class="legend"><span><i></i>Avg marks</span><span><i class="teal"></i>Attendance</span></div></div>
+        <div class="bar-chart" role="img" aria-label="Average marks and attendance for each department">
+            <div class="grid-lines"><span data-v="100"></span><span data-v="75"></span><span data-v="50"></span><span data-v="25"></span><span data-v="0"></span></div>
+            <div class="bar-groups">
+                {% for row in dept_rows %}
+                <div class="bar-group" title="{{ row.dept.name }}: marks {{ row.avg_pct|default_if_none:'-' }}%, attendance {{ row.att_pct|default_if_none:'-' }}%">
+                    <div class="bar-pair">
+                        <span class="col" style="height: {{ row.avg_pct|default:0|floatformat:'1u' }}%"></span>
+                        <span class="col teal" style="height: {{ row.att_pct|default:0|floatformat:'1u' }}%"></span>
+                    </div>
+                    <span class="bar-name">{{ row.dept.code }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <p class="empty-hint">No departments yet.</p>
+        {% endif %}
+    </article>
+
+    <article class="card">
+        <h2 class="card-title">Top ranking students <small>By average marks</small></h2>
+        <ul class="rank-list">
+            {% for r in top %}
+            <li>
+                <span class="rank-no">{{ forloop.counter }}</span>
+                <span class="rank-avatar">{{ r.student.student_name|slice:":1"|upper }}</span>
+                <span class="rank-info"><strong>{{ r.student.student_name }}</strong><small>{{ r.student.roll_no }} &middot; {{ r.student.department.code }}</small></span>
+                <span class="ring" style="--p: {{ r.avg_pct|floatformat:'1u' }}"><b>{{ r.avg_pct|floatformat:'0u' }}</b></span>
+            </li>
+            {% empty %}
+            <li class="empty-hint">No marks recorded yet.</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+
+<section class="dash-grid wide-right">
+    <article class="card">
+        <h2 class="card-title">Departments</h2>
+        <div class="table-wrap">
+            <table class="table sortable">
+                <thead>
+                    <tr><th>Code</th><th>Department</th><th class="num">Students</th><th class="num">Teachers</th>
+                        <th class="num">Subjects</th><th class="num">Avg marks</th><th class="num">Attendance</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in dept_rows %}
+                    <tr>
+                        <td><strong>{{ row.dept.code }}</strong></td>
+                        <td>{{ row.dept.name }}</td>
+                        <td class="num">{{ row.dept.n_students }}</td>
+                        <td class="num">{{ row.dept.n_teachers }}</td>
+                        <td class="num">{{ row.dept.n_subjects }}</td>
+                        <td class="num" data-sort-value="{{ row.avg_pct|default:0 }}">{% if row.avg_pct is not None %}{{ row.avg_pct }}%{% else %}-{% endif %}</td>
+                        <td class="num" data-sort-value="{{ row.att_pct|default:0 }}">{% if row.att_pct is not None %}{{ row.att_pct }}%{% else %}-{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="empty-row">No departments yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="card">
+        <h2 class="card-title">Needs attention</h2>
+        <p class="muted"><small>Attendance below {{ attendance_min }}% or average marks below 50%.</small></p>
+        <ul class="notice-list">
+            {% for r in attention %}
+            <li class="notice">
+                <span class="stat-icon tone-red">{% include 'includes/icon.html' with name='alert' %}</span>
+                <span class="notice-body">
+                    <strong>{{ r.student.student_name }}</strong>
+                    <small>{{ r.student.roll_no }} &middot; Attendance {% if r.att_pct is not None %}{{ r.att_pct }}%{% else %}-{% endif %} &middot; Marks {% if r.avg_pct is not None %}{{ r.avg_pct }}%{% else %}-{% endif %}</small>
+                </span>
+            </li>
+            {% empty %}
+            <li class="empty-hint">Nobody is flagged right now.</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+
+<section class="card mt">
+    <h2 class="card-title">Manage records <a class="btn btn-outline btn-sm" href="{% url 'admin:index' %}">Open Django admin</a></h2>
+    <div class="grid grid-link">
+        {% for key, label, total in manage_links %}
+        <div class="link-tile">
+            <a href="{% url 'manage_list' key %}"><strong>{{ label }}</strong></a>
+            <span>{{ total }} record{{ total|pluralize }}</span>
+            <a class="tile-add" href="{% url 'manage_add' key %}">+ Add new</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

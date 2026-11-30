@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <p class="crumbs"><a href="{% url 'admin_dashboard' %}">Overview</a> / <a href="{{ list_url }}">Back to list</a></p>
+        <h1>{{ title }}</h1>
+        <p class="muted">{{ verbose_name|capfirst }} details</p>
+    </div>
+    <div class="btn-row">
+        <a class="btn btn-primary" href="{{ edit_url }}">Edit</a>
+        {% if delete_url %}<a class="btn btn-danger" href="{{ delete_url }}">Delete</a>{% endif %}
+    </div>
+</div>
+
+<section class="card">
+    <dl class="profile-list">
+        {% for label, value in details %}
+        <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+        {% endfor %}
+    </dl>
+</section>
+
+{% for sec in sections %}
+<section class="card mt">
+    <div class="card-head">
+        <h2>{{ sec.title }} <small class="muted">({{ sec.rows|length }})</small></h2>
+        {% if sec.action %}<a class="btn btn-outline btn-sm" href="{{ sec.action.url }}">{{ sec.action.label }}</a>{% endif %}
+    </div>
+    <div class="table-wrap">
+        <table class="table sortable">
+            <thead><tr>{% for h in sec.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                {% for row in sec.rows %}
+                <tr>
+                    {% for cell in row.cells %}
+                    <td>{% if forloop.first and row.url %}<a href="{{ row.url }}">{{ cell }}</a>{% else %}{{ cell }}{% endif %}</td>
+                    {% endfor %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="{{ sec.headers|length }}" class="empty-row">Nothing here yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endfor %}
+{% endblock %}
